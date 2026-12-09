@@ -1,3 +1,7 @@
+# 운영 방식 변경: ChatGPT 구독 전용
+
+현재 AI 실행 방식은 API 키가 아닌 서버 Codex의 ChatGPT 로그인입니다. API 키 설정 및 API 크레딧 안내는 이전 운영 기록입니다. 현재 설정·로그인·제약은 [SUBSCRIPTION.md](SUBSCRIPTION.md)를 따르세요.
+
 # StudyDrop 웹 전용 클라우드 운영
 
 ## 최종 사용자
@@ -9,9 +13,9 @@
 3. 도메인과 DNS 관리 권한. 예: `study.example.com`의 A 레코드를 서버 IPv4로 지정합니다. IPv6를 운영하지 않으면 잘못된 AAAA 레코드는 두지 않습니다.
 4. 인증서 운영 이메일 `ACME_EMAIL`.
 5. 개인 로그인 아이디와 비밀번호(서버에서 해시 생성).
-6. OpenAI 프로젝트 키와 사용 가능한 API 크레딧. 키가 없어도 기본 기능은 실행됩니다. 현재 확인된 키의 이전 오류는 크레딧 잔액 부족이었으므로 결제 상태를 별도로 확인해야 합니다.
+6. Codex 사용이 가능한 본인 ChatGPT 구독 계정. 서버에서 기기 코드 로그인으로 연결합니다. API 키는 필요하지 않습니다.
 
-계정 구매, DNS 변경, 클라우드 로그인, API 결제는 아직 수행하지 않았습니다. 아래 구성은 실제 배포 가능한 서버용 파일이며 현재 공용 URL이 발급되었다는 의미는 아닙니다.
+현재 개인 서버는 studydrop-jaewon.duckdns.org로 운영 중입니다. 아래 절차는 새 서버 배포 시 참고합니다. API 결제는 사용하지 않습니다.
 
 ## 서버 배포 순서
 이 절의 모든 명령은 **클라우드 서버의 SSH 터미널**에서 실행합니다. 사용자 기기에 개발 도구를 설치하는 절차가 아닙니다.
@@ -39,11 +43,11 @@ DOMAIN=study.your-domain.com
 ACME_EMAIL=your-email@example.com
 ADMIN_USERNAME=owner
 ADMIN_PASSWORD_HASH=서버에서_생성한_해시
-OPENAI_API_KEY=발급받은_프로젝트키
-OPENAI_MODEL=gpt-4o-mini
+CODEX_MODEL=
+
 ```
 
-DOMAIN에는 `https://`나 경로를 넣지 않습니다. Cloud Compose가 PUBLIC_ORIGIN을 `https://${DOMAIN}`으로 설정합니다. API 키가 없으면 OPENAI_API_KEY를 비워 둡니다. 모델별 비용 추정이 필요하면 선택적으로 단가 환경변수도 작성합니다.
+DOMAIN에는 `https://`나 경로를 넣지 않습니다. Cloud Compose가 PUBLIC_ORIGIN을 `https://${DOMAIN}`으로 설정합니다. 구독 로그인은 실행 후 SUBSCRIPTION.md 절차를 따릅니다. CODEX_MODEL은 선택 사항입니다.
 
 ### 3. 실행
 ```sh
@@ -59,7 +63,7 @@ DNS가 올바르고 80/443이 연결되어 있으면 Caddy가 인증서를 발�
 - 다른 네트워크의 PC와 휴대폰에서 HTTPS 접속 및 로그인.
 - 로그인 전 자료/과제/원본/백업 URL 접근이 401인지 확인.
 - PC에서 자료 등록 후 휴대폰에서 같은 데이터 확인(자료·과제는 최대 30초, 일정은 최대 60초 주기 갱신).
-- 로그인 후 파일 업로드, AI 연결 확인, 유효한 크레딧으로 실제 분석 실행.
+- 로그인 후 파일 업로드, 구독 연결 확인, 실제 분석 실행.
 - 일정 설정에서 자동 재조정 활성화 → 브라우저를 닫고 과제 기한/미완료 일정 처리 확인.
 - 서버 재부팅 후 컨테이너와 자료가 복구되는지 확인.
 - 설정에서 백업 다운로드 및 별도 테스트 저장소에서 복원 확인.
@@ -73,7 +77,7 @@ PC/모바일 브라우저 (설치 없음)
                                          ├─ SQLite 영구 볼륨
                                          ├─ 업로드 영구 볼륨
                                          ├─ 60초 서버 일정/알림 작업
-                                         └─ OpenAI Responses API
+                                         └─ ChatGPT 인증 Codex CLI
 ```
 
 클라우드 Compose는 백엔드·프론트엔드 포트를 호스트에 바인딩하지 않습니다. 게이트웨이만 80/443을 공개합니다. SQLite를 사용하는 개인 서비스이므로 백엔드는 **단일 인스턴스/단일 worker**로 운영합니다. 무료 슬립형 호스팅, scale-to-zero, 서버리스 함수 배포는 상시 스케줄러에 적합하지 않습니다.

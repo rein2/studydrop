@@ -2,7 +2,7 @@ import os,tempfile,unittest
 tmp=tempfile.TemporaryDirectory()
 os.environ['DATA_DIR']=tmp.name
 os.environ['UPLOAD_DIR']=tmp.name
-os.environ.pop('OPENAI_API_KEY',None)
+os.environ['STUDYDROP_CODEX_HOME']=tmp.name+'/no-auth'
 from backend.testing import TestClient
 from backend.main import app
 class API(unittest.TestCase):

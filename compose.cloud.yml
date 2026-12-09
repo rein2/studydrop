@@ -5,17 +5,17 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
+      CODEX_HOME: /app/codex-auth
+      STUDYDROP_CODEX_HOME: /app/codex-auth
+      CODEX_MODEL: ${CODEX_MODEL:-}
       DATA_DIR: /app/data
       UPLOAD_DIR: /app/uploads
       ADMIN_USERNAME: ${ADMIN_USERNAME:-owner}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Set ADMIN_PASSWORD_HASH in the server .env}
       PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN in the server .env}
       COOKIE_SECURE: "true"
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
-      OPENAI_INPUT_USD_PER_MILLION: ${OPENAI_INPUT_USD_PER_MILLION:-}
-      OPENAI_OUTPUT_USD_PER_MILLION: ${OPENAI_OUTPUT_USD_PER_MILLION:-}
     volumes:
+      - codex_auth:/app/codex-auth
       - cloud_data:/app/data
       - cloud_uploads:/app/uploads
     restart: unless-stopped
@@ -67,3 +67,4 @@ volumes:
   cloud_uploads:
   caddy_data:
   caddy_config:
+  codex_auth:

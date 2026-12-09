@@ -8,13 +8,13 @@ services:
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
       COOKIE_SECURE: "false"
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      CODEX_HOME: /app/codex-auth
+      STUDYDROP_CODEX_HOME: /app/codex-auth
+      CODEX_MODEL: ${CODEX_MODEL:-}
       DATA_DIR: /app/data
       UPLOAD_DIR: /app/uploads
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
-      OPENAI_INPUT_USD_PER_MILLION: ${OPENAI_INPUT_USD_PER_MILLION:-}
-      OPENAI_OUTPUT_USD_PER_MILLION: ${OPENAI_OUTPUT_USD_PER_MILLION:-}
     volumes:
+      - codex_auth:/app/codex-auth
       - study_data:/app/data
       - study_uploads:/app/uploads
     ports:
@@ -45,3 +45,4 @@ services:
 volumes:
   study_data:
   study_uploads:
+  codex_auth:

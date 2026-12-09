@@ -26,8 +26,9 @@ salt = secrets.token_hex(16)
 digest = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 600000).hex()
 values.update(DOMAIN=domain, ACME_EMAIL=email, ADMIN_USERNAME='owner',
               ADMIN_PASSWORD_HASH=f'pbkdf2:600000:{salt}:{digest}')
-values.setdefault('OPENAI_API_KEY', '')
-values.setdefault('OPENAI_MODEL', 'gpt-4o-mini')
+values.pop('OPENAI_API_KEY', None)
+values.pop('OPENAI_MODEL', None)
+values.setdefault('CODEX_MODEL', '')
 fd, temporary = tempfile.mkstemp(dir=root, prefix='.env-')
 try:
     with os.fdopen(fd, 'w') as output:

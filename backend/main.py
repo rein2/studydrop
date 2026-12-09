@@ -50,7 +50,9 @@ def save(table,r):
 @app.get('/api/materials')
 def materials(): return rows('materials')
 @app.get('/api/settings')
-def settings(): return {'ai_enabled':bool(os.getenv('OPENAI_API_KEY')),'model':os.getenv('OPENAI_MODEL','gpt-4o-mini'),'max_mb':20}
+def settings():
+ from .subscription import status
+ return {**status(),'max_mb':20}
 @app.post('/api/materials')
 async def create(content:str=Form(''),url:str=Form(''),file:UploadFile|None=File(None)):
  content=content.strip(); url=url.strip()

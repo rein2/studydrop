@@ -26,7 +26,8 @@ class Extended(unittest.TestCase):
   self.assertEqual(self.c.delete('/api/tasks/missing').status_code,404)
  def test_ai_failure_preserves_material(self):
   m=self.c.post('/api/materials',data={'content':'persist me'}).json()
-  with patch.dict('os.environ',{'OPENAI_API_KEY':'test-only'}),patch('openai.resources.responses.AsyncResponses.parse',new=AsyncMock(side_effect=RuntimeError('offline'))):
+  from fastapi import HTTPException
+  with patch('backend.subscription.status',return_value={'ai_enabled':True}),patch('backend.subscription.generate',new=AsyncMock(side_effect=HTTPException(502,'offline'))):
    self.assertEqual(self.c.post('/api/materials/'+m['id']+'/analyze').status_code,502)
   self.assertEqual(next(x for x in self.c.get('/api/materials').json() if x['id']==m['id']),m)
  def test_order_and_persistence(self):

@@ -37,7 +37,7 @@ class Workspace(unittest.TestCase):
   self.assertEqual(self.c.post('/api/proposals/'+p['id']+'/confirm',json={'approved':True}).status_code,409)
   r=self.c.post('/api/schedule/preview').json();self.assertFalse(r['risks'])
  def test_missing_key(self):
-  with patch.dict('os.environ',{'OPENAI_API_KEY':''}):
+  with patch('backend.workspace.status',return_value={'ai_enabled':False}),patch('backend.subscription.status',return_value={'ai_enabled':False}):
    self.assertEqual(self.c.post('/api/assistant',json={'message':'오늘 할 일'}).status_code,503)
    self.assertEqual(self.c.post('/api/ai/connection').status_code,503)
  def test_repeated_fixed_and_conflict(self):
@@ -50,12 +50,11 @@ class Workspace(unittest.TestCase):
   t=self.task();t['prerequisites']=[t['id']]
   self.assertEqual(self.c.put('/api/tasks/'+t['id'],json=t).status_code,400)
  def test_invalid_ai_and_function_approval(self):
-  from types import SimpleNamespace as NS
+  from fastapi import HTTPException
   t=self.task()
-  with patch.dict('os.environ',{'OPENAI_API_KEY':'test-only'}),patch('openai.resources.responses.AsyncResponses.parse',new=AsyncMock(return_value=NS(output_parsed=None))):
+  with patch('backend.subscription.status',return_value={'ai_enabled':True}),patch('backend.subscription.generate',new=AsyncMock(side_effect=HTTPException(502,'invalid response'))):
    self.assertEqual(self.c.post('/api/tasks/'+t['id']+'/breakdown').status_code,502)
-  responses=[NS(output=[NS(type='function_call',name='propose_replan',arguments='{}',call_id='test')],usage=None),NS(output=[],output_text='일정 변경을 제안했습니다. 확인해 주세요.',usage=None)]
-  with patch.dict('os.environ',{'OPENAI_API_KEY':'test-only'}),patch('openai.resources.responses.AsyncResponses.create',new=AsyncMock(side_effect=responses)):
+  with patch('backend.workspace.status',return_value={'ai_enabled':True}),patch('backend.workspace.generate',new=AsyncMock(return_value={'answer':'일정을 재조정할까요?','action':'replan','payload_json':'{}'})):
    result=self.c.post('/api/assistant',json={'message':'일정을 재조정해 줘'})
    self.assertEqual(result.status_code,200,result.text)
   self.assertEqual(rows('events'),[])

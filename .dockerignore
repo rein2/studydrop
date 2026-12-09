@@ -6,3 +6,8 @@ frontend/dist
 data
 uploads
 **/__pycache__
+
+.git
+.codex
+codex-auth
+**/auth.json
