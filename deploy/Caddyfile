@@ -1,0 +1,14 @@
+{
+ email {$ACME_EMAIL}
+}
+{$DOMAIN} {
+ encode zstd gzip
+ header {
+  Strict-Transport-Security "max-age=31536000"
+  X-Content-Type-Options nosniff
+  X-Frame-Options SAMEORIGIN
+  Referrer-Policy same-origin
+  Permissions-Policy "camera=(), microphone=(), geolocation=()"
+ }
+ reverse_proxy frontend:80
+}

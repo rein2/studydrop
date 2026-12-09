@@ -1,0 +1,8 @@
+.venv
+.npm-cache
+frontend/node_modules
+frontend/dist
+.env
+data
+uploads
+**/__pycache__
