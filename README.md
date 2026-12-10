@@ -74,3 +74,13 @@ npm run build
 - PWA, Service Worker, 오프라인 모드, 앱 설치 유도, Web Push를 사용하지 않습니다.
 - 긴 문서와 이미지 분석 범위, 어시스턴트 문맥 제한은 SUBSCRIPTION.md를 확인하세요.
 - `.env`, 실제 업로드, 데이터베이스, SSH 키, Codex 인증 파일은 Git과 배포 이미지에 포함하지 않습니다.
+
+## 내부 화면 접근 보호
+프로덕션 Nginx는 로그인 페이지(`/login.html`, `/login.js`, `/login.css`)만 공개합니다. 내부 HTML과 `/assets/`의 JS·CSS는 `auth_request`로 서버 세션을 검증한 뒤 전달합니다. 비로그인 페이지 요청은 로그인 페이지로 이동하고 앱 파일 요청은 401로 거절합니다. `/api/auth/session`의 브라우저 응답을 변조해도 Nginx의 서버 간 검증에는 영향을 주지 않습니다. HTML과 자산은 `Cache-Control: no-store, private`로 응답합니다.
+
+Vite 개발 서버는 개발용입니다. 외부 운영에는 반드시 Nginx가 포함된 Docker Compose 구성을 사용하세요.
+
+빌드 후 실제 Nginx 인증 통합 테스트(별도 임시 컨테이너, 운영 볼륨 미사용):
+```sh
+sudo python3 deploy/test_web_auth.py
+```

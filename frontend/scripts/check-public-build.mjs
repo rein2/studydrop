@@ -26,4 +26,9 @@ async function check(dir) {
   }
 }
 await check(fileURLToPath(new URL('../dist/', import.meta.url)));
+for (const name of ['login.html', 'login.js', 'login.css']) {
+  const source = await readFile(new URL(`../dist/${name}`, import.meta.url), 'utf8');
+  if (/\/assets\/|\/src\/|import\s*\(|import\s.+from/.test(source))
+    throw new Error(`Public login resource imports internal application code: ${name}`);
+}
 console.log(`Public build audit passed (${files} assets).`);
