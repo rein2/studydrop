@@ -5,6 +5,17 @@ from backend.main import app
 from backend.testing import TestClient
 from fastapi.testclient import TestClient as RawClient
 class Authentication(unittest.TestCase):
+ def test_client_claims_do_not_authorize(self):
+  import json
+  c=RawClient(app,headers={'X-StudyDrop-Request':'1','X-Username':'admin','X-Role':'admin','Authorization':'Bearer admin'})
+  c.cookies.set('studydrop_session',json.dumps({'authenticated':True,'username':'admin'}))
+  for path in ['/api/auth/verify','/api/materials','/api/tasks','/api/backup']:
+   self.assertEqual(c.get(path,params={'authenticated':'true','username':'admin'}).status_code,401,path)
+  self.assertFalse(c.get('/api/auth/session').json()['authenticated'])
+  authenticated=TestClient(app)
+  self.assertEqual(authenticated.get('/api/auth/verify').status_code,204)
+  self.assertEqual(authenticated.post('/api/auth/logout').status_code,200)
+  self.assertEqual(authenticated.get('/api/auth/verify').status_code,401)
  def test_private_routes(self):
   c=RawClient(app)
   for p in ['/api/materials','/api/tasks','/api/events','/api/backup','/api/materials/sample/file','/api/notifications','/docs','/openapi.json']:

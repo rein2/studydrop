@@ -42,6 +42,10 @@ def install_auth(app,db):
   return response
  @app.get('/api/auth/session')
  def current(request:Request):return {'authenticated':session(request),'configured':bool(credential()),'username':os.getenv('ADMIN_USERNAME','owner') if session(request) else None}
+ @app.get('/api/auth/verify',status_code=204)
+ def verify_session():
+  # Protected by guard, independent of the client-visible session description.
+  return Response(status_code=204)
  @app.post('/api/auth/login')
  def login(body:Login,request:Request,response:Response):
   if not credential():raise HTTPException(503,'서버 관리자가 개인 계정을 설정해야 합니다.')
